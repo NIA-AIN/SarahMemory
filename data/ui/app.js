@@ -3234,13 +3234,72 @@ function updateUIForLoggedInUser() {
 }
 
 function showUserMenu() {
-  // TODO: Implement user dropdown menu with:
-  // - View profile
-  // - Settings
-  // - Logout
-  if (confirm('Logout?')) {
-    logout();
+  // Remove any existing menu
+  const existing = document.getElementById('userDropdownMenu');
+  if (existing) {
+    existing.remove();
+    return;
   }
+
+  const loginBtn = document.getElementById('loginBtn');
+  if (!loginBtn) return;
+
+  const menu = document.createElement('div');
+  menu.id = 'userDropdownMenu';
+  menu.className = 'user-dropdown-menu';
+
+  const profileHeader = document.createElement('div');
+  profileHeader.className = 'user-dropdown-header';
+  profileHeader.textContent = currentUser?.display_name || currentUser?.email || 'User';
+  menu.appendChild(profileHeader);
+
+  const items = [
+    {
+      label: 'View Profile',
+      action: () => {
+        menu.remove();
+        const email = currentUser?.email || '';
+        const name = currentUser?.display_name || '';
+        alert(`Profile\n\nName: ${name}\nEmail: ${email}`);
+      }
+    },
+    {
+      label: 'Settings',
+      action: () => {
+        menu.remove();
+        document.getElementById('settingsBtn')?.click();
+      }
+    },
+    {
+      label: 'Logout',
+      action: () => {
+        menu.remove();
+        logout();
+      }
+    }
+  ];
+
+  items.forEach(({ label, action }) => {
+    const item = document.createElement('button');
+    item.className = 'user-dropdown-item';
+    item.textContent = label;
+    item.addEventListener('click', action);
+    menu.appendChild(item);
+  });
+
+  const rect = loginBtn.getBoundingClientRect();
+  menu.style.top = `${rect.bottom + window.scrollY + 4}px`;
+  menu.style.right = `${document.documentElement.clientWidth - rect.right}px`;
+  document.body.appendChild(menu);
+
+  const dismiss = (e) => {
+    if (!menu.contains(e.target) && e.target !== loginBtn) {
+      menu.remove();
+      document.removeEventListener('click', dismiss, true);
+    }
+  };
+  // Defer listener so this click event doesn't immediately dismiss it
+  setTimeout(() => document.addEventListener('click', dismiss, true), 0);
 }
 
 function logout() {
